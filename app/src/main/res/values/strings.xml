@@ -17,6 +17,8 @@
     <string name="section_block">Block</string>
     <string name="row_reels">Instagram Reels</string>
     <string name="row_shorts">YouTube Shorts</string>
+    <string name="row_dm_reels">Reels from friends</string>
+    <string name="row_dm_reels_hint">Watch Reels sent in chats. Scrolling on is blocked.</string>
     <string name="row_hide">Hide the buttons</string>
     <string name="row_hide_hint">Covers the Reels and Shorts tabs</string>
 
@@ -26,6 +28,14 @@
     <string name="label_from">From</string>
     <string name="label_until">Until</string>
     <string name="locked_note">Locked until %1$s. Hours can\'t be changed until then.</string>
+    <string name="lock_hint_off">Off. Switch on to choose your hours.</string>
+    <string name="lock_hint_on">Instagram closes between these times</string>
+    <string name="pick_from_title">Lock Instagram from</string>
+    <string name="pick_until_title">Until</string>
+    <string name="lock_now_title">Lock Instagram now?</string>
+    <string name="lock_now_message">It\'s already inside your lock hours, so Instagram will lock straight away until %1$s. You won\'t be able to change the hours until then.</string>
+    <string name="lock_now_yes">Lock now</string>
+    <string name="cancel">Cancel</string>
 
     <!-- More -->
     <string name="section_more">More</string>

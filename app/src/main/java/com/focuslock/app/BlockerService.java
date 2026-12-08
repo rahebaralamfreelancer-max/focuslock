@@ -49,6 +49,19 @@ public class BlockerService extends AccessibilityService {
     /** The full-screen Shorts player (Shorts tab, or a Short opened from Home or search). */
     private static final String SHORTS_PLAYER = YOUTUBE + ":id/reel_player_page_container";
 
+    /**
+     * A Reel a friend sent in a chat shows the sender's name, the time it was sent and a reply box.
+     * When you scroll on to Instagram's own suggestions, those disappear and a "suggested" title shows up.
+     */
+    private static final String[] DM_REEL_MUST_SHOW = {
+            INSTAGRAM + ":id/sender_username_or_fullname",
+            INSTAGRAM + ":id/sender_timestamp",
+            INSTAGRAM + ":id/reply_bar_edittext",
+    };
+    private static final String[] DM_REEL_MUST_NOT_SHOW = {
+            INSTAGRAM + ":id/suggested_title",
+    };
+
     /** The Reels button in Instagram's bottom bar, found by its name first and its label second. */
     private static final String[] REELS_BUTTON_IDS = {INSTAGRAM + ":id/clips_tab"};
     private static final String REELS_BUTTON_LABEL = "Reels";
@@ -64,6 +77,8 @@ public class BlockerService extends AccessibilityService {
     private static final long ACTION_GAP_MS = 1200;
     /** Debug mode saves a recording at most this often. */
     private static final long DEBUG_SAVE_GAP_MS = 2000;
+    /** A Reel opened from a chat takes a moment to show the sender's name; wait this long before judging it. */
+    private static final long DM_CHECK_GRACE_MS = 700;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Map<String, Integer> coverColors = new HashMap<>();
@@ -74,6 +89,8 @@ public class BlockerService extends AccessibilityService {
     private long lastScanAt;
     private long lastActionAt;
     private long lastDebugSaveAt;
+    /** When the Reels viewer last appeared on screen (0 = not on screen). */
+    private long reelsViewerSince;
 
     private final Runnable scan = () -> {
         scanQueued = false;
@@ -145,9 +162,26 @@ public class BlockerService extends AccessibilityService {
             }
             boolean blockReels = Prefs.blockReels(this);
             if (blockReels && isShowing(root, REELS_VIEWER)) {
+                cover.hide();
+                long now = SystemClock.elapsedRealtime();
+                if (reelsViewerSince == 0) {
+                    reelsViewerSince = now;
+                }
+                if (Prefs.allowDmReels(this)) {
+                    if (isDmReel(root)) {
+                        return; // A Reel a friend sent: let it play.
+                    }
+                    long shownFor = now - reelsViewerSince;
+                    if (shownFor < DM_CHECK_GRACE_MS) {
+                        queueScan(DM_CHECK_GRACE_MS - shownFor); // Give the sender's name a moment to appear.
+                        return;
+                    }
+                }
+                reelsViewerSince = 0;
                 goBack(R.string.toast_reels);
                 return;
             }
+            reelsViewerSince = 0;
             updateCover(root, pkg, blockReels && Prefs.hideButtons(this), REELS_BUTTON_IDS, REELS_BUTTON_LABEL);
         } else {
             boolean blockShorts = Prefs.blockShorts(this);
@@ -420,6 +454,21 @@ public class BlockerService extends AccessibilityService {
     }
 
     // ---- Helpers ----
+
+    /** True while the Reel on screen is one a friend sent in a chat (not one you scrolled on to). */
+    private static boolean isDmReel(AccessibilityNodeInfo root) {
+        for (String id : DM_REEL_MUST_NOT_SHOW) {
+            if (isShowing(root, id)) {
+                return false;
+            }
+        }
+        for (String id : DM_REEL_MUST_SHOW) {
+            if (!isShowing(root, id)) {
+                return false;
+            }
+        }
+        return true;
+    }
 
     /** True if a view with this name is actually visible on screen (not just preloaded in the background). */
     private static boolean isShowing(AccessibilityNodeInfo root, String viewId) {

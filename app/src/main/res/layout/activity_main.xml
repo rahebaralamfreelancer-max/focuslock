@@ -137,6 +137,34 @@
             <View style="@style/Divider" />
 
             <LinearLayout
+                android:id="@+id/rowDmReels"
+                style="@style/Row">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/RowTitle"
+                        android:text="@string/row_dm_reels" />
+
+                    <TextView
+                        style="@style/RowHint"
+                        android:text="@string/row_dm_reels_hint" />
+                </LinearLayout>
+
+                <Switch
+                    android:id="@+id/switchDmReels"
+                    style="@style/FocusSwitch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <View style="@style/Divider" />
+
+            <LinearLayout
                 android:id="@+id/rowShorts"
                 style="@style/Row">
 
@@ -197,11 +225,20 @@
                 android:id="@+id/rowSchedule"
                 style="@style/Row">
 
-                <TextView
-                    style="@style/RowTitle"
+                <LinearLayout
                     android:layout_width="0dp"
+                    android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="@string/row_lock_hours" />
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/RowTitle"
+                        android:text="@string/row_lock_hours" />
+
+                    <TextView
+                        android:id="@+id/lockHint"
+                        style="@style/RowHint" />
+                </LinearLayout>
 
                 <Switch
                     android:id="@+id/switchSchedule"

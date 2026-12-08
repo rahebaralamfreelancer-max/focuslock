@@ -12,6 +12,7 @@ final class Prefs {
     static final String BLOCK_REELS = "block_reels";
     static final String BLOCK_SHORTS = "block_shorts";
     static final String HIDE_BUTTONS = "hide_buttons";
+    static final String ALLOW_DM_REELS = "allow_dm_reels";
     static final String SCHEDULE_ON = "schedule_on";
     static final String START_MIN = "start_min";
     static final String END_MIN = "end_min";
@@ -37,6 +38,11 @@ final class Prefs {
 
     static boolean hideButtons(Context c) {
         return get(c).getBoolean(HIDE_BUTTONS, true);
+    }
+
+    /** Reels a friend sends in a chat can be watched; scrolling on to other Reels is still blocked. */
+    static boolean allowDmReels(Context c) {
+        return get(c).getBoolean(ALLOW_DM_REELS, true);
     }
 
     static boolean scheduleOn(Context c) {

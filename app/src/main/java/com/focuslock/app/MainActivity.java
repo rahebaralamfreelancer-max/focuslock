@@ -19,6 +19,8 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.util.Calendar;
+
 /** The settings screen. */
 public class MainActivity extends Activity {
 
@@ -30,6 +32,9 @@ public class MainActivity extends Activity {
     private TextView statusAction;
 
     private Switch switchReels;
+    private Switch switchDmReels;
+    private View rowDmReels;
+    private TextView lockHint;
     private Switch switchShorts;
     private Switch switchHide;
     private Switch switchSchedule;
@@ -61,6 +66,9 @@ public class MainActivity extends Activity {
         statusAction = findViewById(R.id.statusAction);
 
         switchReels = findViewById(R.id.switchReels);
+        switchDmReels = findViewById(R.id.switchDmReels);
+        rowDmReels = findViewById(R.id.rowDmReels);
+        lockHint = findViewById(R.id.lockHint);
         switchShorts = findViewById(R.id.switchShorts);
         switchHide = findViewById(R.id.switchHide);
         switchSchedule = findViewById(R.id.switchSchedule);
@@ -84,10 +92,29 @@ public class MainActivity extends Activity {
 
         // Switches save straight away. Tapping anywhere on a row flips its switch.
         bind(R.id.rowReels, switchReels, Prefs.BLOCK_REELS);
+        bind(R.id.rowDmReels, switchDmReels, Prefs.ALLOW_DM_REELS);
         bind(R.id.rowShorts, switchShorts, Prefs.BLOCK_SHORTS);
         bind(R.id.rowHide, switchHide, Prefs.HIDE_BUTTONS);
-        bind(R.id.rowSchedule, switchSchedule, Prefs.SCHEDULE_ON);
         bind(R.id.rowDebug, switchDebug, Prefs.DEBUG_MODE);
+
+        // Lock hours: switching on first asks for your hours, so it never locks by surprise.
+        switchSchedule.setOnCheckedChangeListener((v, on) -> {
+            if (refreshing) {
+                return;
+            }
+            if (on) {
+                refresh(); // Stay off until the hours are chosen and confirmed.
+                startLockSetup();
+            } else {
+                Prefs.get(this).edit().putBoolean(Prefs.SCHEDULE_ON, false).apply();
+                refresh();
+            }
+        });
+        findViewById(R.id.rowSchedule).setOnClickListener(v -> {
+            if (switchSchedule.isEnabled()) {
+                switchSchedule.toggle();
+            }
+        });
 
         tileStart.setOnClickListener(v -> pickTime(true));
         tileEnd.setOnClickListener(v -> pickTime(false));
@@ -119,19 +146,65 @@ public class MainActivity extends Activity {
         });
     }
 
+    /** Called with a time of day, in minutes after midnight. */
+    private interface TimeChosen {
+        void chosen(int minutes);
+    }
+
+    private void askTime(int current, int titleRes, TimeChosen then) {
+        TimePickerDialog dialog = new TimePickerDialog(this,
+                (view, hour, minute) -> then.chosen(hour * 60 + minute),
+                current / 60, current % 60, DateFormat.is24HourFormat(this));
+        dialog.setTitle(titleRes);
+        dialog.show();
+    }
+
+    /** Turning lock hours on: choose From, then Until, then confirm if that would lock right now. */
+    private void startLockSetup() {
+        askTime(Prefs.startMin(this), R.string.pick_from_title, from ->
+                askTime(Prefs.endMin(this), R.string.pick_until_title, until ->
+                        saveHours(from, until, true)));
+    }
+
+    /** Editing one time from its tile. */
     private void pickTime(boolean isStart) {
         if (Prefs.isInstagramLockedNow(this)) {
             return; // No loosening the rules while the lock is running.
         }
-        int current = isStart ? Prefs.startMin(this) : Prefs.endMin(this);
-        new TimePickerDialog(this, (view, hour, minute) -> {
-            if (!Prefs.isInstagramLockedNow(this)) {
-                Prefs.get(this).edit()
-                        .putInt(isStart ? Prefs.START_MIN : Prefs.END_MIN, hour * 60 + minute)
-                        .apply();
-            }
+        int start = Prefs.startMin(this);
+        int end = Prefs.endMin(this);
+        askTime(isStart ? start : end,
+                isStart ? R.string.pick_from_title : R.string.pick_until_title,
+                chosen -> saveHours(isStart ? chosen : start, isStart ? end : chosen, Prefs.scheduleOn(this)));
+    }
+
+    /** Saves the hours. If lock hours will be on and "now" falls inside them, asks before locking. */
+    private void saveHours(int from, int until, boolean lockOn) {
+        if (Prefs.isInstagramLockedNow(this)) {
             refresh();
-        }, current / 60, current % 60, DateFormat.is24HourFormat(this)).show();
+            return;
+        }
+        Runnable save = () -> {
+            Prefs.get(this).edit()
+                    .putInt(Prefs.START_MIN, from)
+                    .putInt(Prefs.END_MIN, until)
+                    .putBoolean(Prefs.SCHEDULE_ON, lockOn)
+                    .apply();
+            refresh();
+        };
+        Calendar now = Calendar.getInstance();
+        int minute = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
+        if (lockOn && Prefs.inWindow(minute, from, until)) {
+            new AlertDialog.Builder(this)
+                    .setTitle(R.string.lock_now_title)
+                    .setMessage(getString(R.string.lock_now_message, Prefs.format(this, until)))
+                    .setPositiveButton(R.string.lock_now_yes, (d, w) -> save.run())
+                    .setNegativeButton(R.string.cancel, (d, w) -> refresh())
+                    .setOnCancelListener(d -> refresh())
+                    .show();
+        } else {
+            save.run();
+        }
     }
 
     private void refresh() {
@@ -150,7 +223,11 @@ public class MainActivity extends Activity {
         statusAction.setVisibility(on ? View.GONE : View.VISIBLE);
 
         // Switches
-        switchReels.setChecked(Prefs.blockReels(this));
+        boolean reels = Prefs.blockReels(this);
+        switchReels.setChecked(reels);
+        switchDmReels.setChecked(Prefs.allowDmReels(this));
+        switchDmReels.setEnabled(reels);
+        rowDmReels.setAlpha(reels ? 1f : 0.4f);
         switchShorts.setChecked(Prefs.blockShorts(this));
         switchHide.setChecked(Prefs.hideButtons(this));
         switchSchedule.setChecked(Prefs.scheduleOn(this));
@@ -166,6 +243,7 @@ public class MainActivity extends Activity {
         boolean scheduleOn = Prefs.scheduleOn(this);
         boolean locked = Prefs.isInstagramLockedNow(this);
         timeRow.setAlpha(scheduleOn ? 1f : 0.4f);
+        lockHint.setText(scheduleOn ? R.string.lock_hint_on : R.string.lock_hint_off);
         switchSchedule.setEnabled(!locked);
         tileStart.setEnabled(!locked);
         tileEnd.setEnabled(!locked);
