@@ -1,23 +1,97 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand">#4F46E5</color>
-    <color name="brand_dark">#3730A3</color>
-    <color name="on_dark">#FFFFFF</color>
-    <color name="muted">#6B7280</color>
-    <color name="ok">#15803D</color>
-    <color name="warn">#B91C1C</color>
-    <color name="blocked_bg">#111827</color>
-    <color name="icon_bg">#4F46E5</color>
+    <!-- Palette: black, white and grey only -->
+    <color name="ink">#0A0A0A</color>
+    <color name="ink_soft">#1C1C1C</color>
+    <color name="paper">#FFFFFF</color>
+    <color name="page">#F5F5F5</color>
+    <color name="line">#E4E4E4</color>
+    <color name="divider">#EFEFEF</color>
+    <color name="grey">#8A8A8A</color>
+    <color name="grey_light">#A3A3A3</color>
+    <color name="grey_dark">#5C5C5C</color>
+    <color name="grey_off">#D9D9D9</color>
+    <color name="outline_dark">#3A3A3A</color>
 
-    <style name="AppTheme" parent="android:Theme.Material.Light.DarkActionBar">
-        <item name="android:colorPrimary">@color/brand</item>
-        <item name="android:colorPrimaryDark">@color/brand_dark</item>
-        <item name="android:colorAccent">@color/brand</item>
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:statusBarColor">@color/page</item>
+        <item name="android:navigationBarColor">@color/page</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+        <item name="android:colorPrimary">@color/ink</item>
+        <item name="android:colorPrimaryDark">@color/page</item>
+        <item name="android:colorAccent">@color/ink</item>
+        <item name="android:colorControlActivated">@color/ink</item>
+        <item name="android:textColorPrimary">@color/ink</item>
     </style>
 
     <style name="BlockedTheme" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/blocked_bg</item>
-        <item name="android:colorAccent">@color/brand</item>
-        <item name="android:statusBarColor">@color/blocked_bg</item>
+        <item name="android:windowBackground">@color/ink</item>
+        <item name="android:statusBarColor">@color/ink</item>
+        <item name="android:navigationBarColor">@color/ink</item>
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+        <item name="android:colorAccent">@color/paper</item>
+    </style>
+
+    <!-- Black-and-white switch -->
+    <style name="FocusSwitch">
+        <item name="android:thumb">@drawable/switch_thumb</item>
+        <item name="android:track">@drawable/switch_track</item>
+        <item name="android:thumbTint">@color/paper</item>
+        <item name="android:trackTint">@color/switch_track</item>
+        <item name="android:switchMinWidth">40dp</item>
+        <item name="android:background">@null</item>
+        <item name="android:clickable">true</item>
+    </style>
+
+    <!-- Text styles -->
+    <style name="SectionLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">24dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:layout_marginStart">4dp</item>
+        <item name="android:textColor">@color/grey</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0.02</item>
+    </style>
+
+    <style name="RowTitle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="RowHint">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:textColor">@color/grey</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="Row">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="android:background">?android:attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="Divider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">0.5dp</item>
+        <item name="android:layout_marginStart">16dp</item>
+        <item name="android:background">@color/divider</item>
     </style>
 </resources>

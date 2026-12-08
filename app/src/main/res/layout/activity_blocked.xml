@@ -2,43 +2,62 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/ink"
+    android:fitsSystemWindows="true"
     android:gravity="center"
     android:orientation="vertical"
     android:padding="32dp">
 
+    <ImageView
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:contentDescription="@null"
+        android:src="@drawable/logo_mark_dark" />
+
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="28dp"
+        android:fontFamily="sans-serif-medium"
         android:gravity="center"
+        android:letterSpacing="-0.01"
         android:text="@string/blocked_title"
-        android:textColor="@color/on_dark"
-        android:textSize="28sp"
-        android:textStyle="bold" />
+        android:textColor="@color/paper"
+        android:textSize="26sp" />
 
     <TextView
         android:id="@+id/blockedUntil"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="8dp"
         android:gravity="center"
-        android:textColor="@color/on_dark"
-        android:textSize="18sp" />
+        android:textColor="@color/grey_light"
+        android:textSize="15sp" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="36dp"
         android:gravity="center"
+        android:lineSpacingExtra="4dp"
         android:text="@string/blocked_nudge"
-        android:textColor="#9CA3AF"
-        android:textSize="15sp" />
+        android:textColor="@color/grey_dark"
+        android:textSize="14sp" />
 
-    <Button
+    <TextView
         android:id="@+id/btnClose"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
-        android:minWidth="160dp"
-        android:text="@string/btn_close" />
+        android:layout_marginTop="40dp"
+        android:background="@drawable/pill_outline_dark"
+        android:clickable="true"
+        android:focusable="true"
+        android:paddingStart="48dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="48dp"
+        android:paddingBottom="12dp"
+        android:text="@string/btn_close"
+        android:textColor="@color/paper"
+        android:textSize="15sp" />
 
 </LinearLayout>

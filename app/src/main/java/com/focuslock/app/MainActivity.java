@@ -7,13 +7,13 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.ComponentName;
 import android.content.Intent;
+import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.format.DateFormat;
 import android.util.TypedValue;
 import android.view.View;
-import android.widget.Button;
 import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -22,17 +22,28 @@ import android.widget.Toast;
 /** The settings screen. */
 public class MainActivity extends Activity {
 
-    private TextView statusText;
-    private TextView enableHelp;
-    private TextView lockedNote;
-    private Button btnEnable;
-    private Button btnStart;
-    private Button btnEnd;
+    private View statusCard;
+    private View statusDot;
+    private TextView statusState;
+    private TextView statusTitle;
+    private TextView statusHint;
+    private TextView statusAction;
+
     private Switch switchReels;
     private Switch switchShorts;
     private Switch switchHide;
     private Switch switchSchedule;
     private Switch switchDebug;
+
+    private View timeRow;
+    private View tileStart;
+    private View tileEnd;
+    private TextView timeStart;
+    private TextView timeEnd;
+    private TextView lockedNote;
+
+    private View dividerShowScan;
+    private View rowShowScan;
 
     /** True while the screen is being filled in, so switch listeners don't save half-loaded values. */
     private boolean refreshing;
@@ -42,33 +53,49 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        statusText = findViewById(R.id.statusText);
-        enableHelp = findViewById(R.id.enableHelp);
-        lockedNote = findViewById(R.id.lockedNote);
-        btnEnable = findViewById(R.id.btnEnable);
-        btnStart = findViewById(R.id.btnStart);
-        btnEnd = findViewById(R.id.btnEnd);
+        statusCard = findViewById(R.id.statusCard);
+        statusDot = findViewById(R.id.statusDot);
+        statusState = findViewById(R.id.statusState);
+        statusTitle = findViewById(R.id.statusTitle);
+        statusHint = findViewById(R.id.statusHint);
+        statusAction = findViewById(R.id.statusAction);
+
         switchReels = findViewById(R.id.switchReels);
         switchShorts = findViewById(R.id.switchShorts);
         switchHide = findViewById(R.id.switchHide);
         switchSchedule = findViewById(R.id.switchSchedule);
         switchDebug = findViewById(R.id.switchDebug);
 
-        btnEnable.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+        timeRow = findViewById(R.id.timeRow);
+        tileStart = findViewById(R.id.tileStart);
+        tileEnd = findViewById(R.id.tileEnd);
+        timeStart = findViewById(R.id.timeStart);
+        timeEnd = findViewById(R.id.timeEnd);
+        lockedNote = findViewById(R.id.lockedNote);
 
-        findViewById(R.id.btnAppSettings).setOnClickListener(v -> startActivity(
+        dividerShowScan = findViewById(R.id.dividerShowScan);
+        rowShowScan = findViewById(R.id.rowShowScan);
+
+        // Status card: opens Accessibility settings, where the blocker is switched on or off.
+        View.OnClickListener openAccessibility =
+                v -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+        statusCard.setOnClickListener(openAccessibility);
+        statusAction.setOnClickListener(openAccessibility);
+
+        // Switches save straight away. Tapping anywhere on a row flips its switch.
+        bind(R.id.rowReels, switchReels, Prefs.BLOCK_REELS);
+        bind(R.id.rowShorts, switchShorts, Prefs.BLOCK_SHORTS);
+        bind(R.id.rowHide, switchHide, Prefs.HIDE_BUTTONS);
+        bind(R.id.rowSchedule, switchSchedule, Prefs.SCHEDULE_ON);
+        bind(R.id.rowDebug, switchDebug, Prefs.DEBUG_MODE);
+
+        tileStart.setOnClickListener(v -> pickTime(true));
+        tileEnd.setOnClickListener(v -> pickTime(false));
+
+        findViewById(R.id.rowBattery).setOnClickListener(v -> startActivity(
                 new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                         Uri.fromParts("package", getPackageName(), null))));
-
-        switchReels.setOnCheckedChangeListener((v, on) -> save(Prefs.BLOCK_REELS, on));
-        switchShorts.setOnCheckedChangeListener((v, on) -> save(Prefs.BLOCK_SHORTS, on));
-        switchHide.setOnCheckedChangeListener((v, on) -> save(Prefs.HIDE_BUTTONS, on));
-        switchSchedule.setOnCheckedChangeListener((v, on) -> save(Prefs.SCHEDULE_ON, on));
-        switchDebug.setOnCheckedChangeListener((v, on) -> save(Prefs.DEBUG_MODE, on));
-
-        btnStart.setOnClickListener(v -> pickTime(true));
-        btnEnd.setOnClickListener(v -> pickTime(false));
-        findViewById(R.id.btnShowScan).setOnClickListener(v -> showRecording());
+        rowShowScan.setOnClickListener(v -> showRecording());
     }
 
     @Override
@@ -77,18 +104,27 @@ public class MainActivity extends Activity {
         refresh(); // Also picks up the blocker being switched on in Settings.
     }
 
-    private void save(String key, boolean value) {
-        if (refreshing) {
-            return;
-        }
-        Prefs.get(this).edit().putBoolean(key, value).apply();
-        refresh();
+    private void bind(int rowId, Switch toggle, String key) {
+        toggle.setOnCheckedChangeListener((v, on) -> {
+            if (refreshing) {
+                return;
+            }
+            Prefs.get(this).edit().putBoolean(key, on).apply();
+            refresh();
+        });
+        findViewById(rowId).setOnClickListener(v -> {
+            if (toggle.isEnabled()) {
+                toggle.toggle();
+            }
+        });
     }
 
     private void pickTime(boolean isStart) {
+        if (Prefs.isInstagramLockedNow(this)) {
+            return; // No loosening the rules while the lock is running.
+        }
         int current = isStart ? Prefs.startMin(this) : Prefs.endMin(this);
         new TimePickerDialog(this, (view, hour, minute) -> {
-            // No loosening the rules while the lock is running.
             if (!Prefs.isInstagramLockedNow(this)) {
                 Prefs.get(this).edit()
                         .putInt(isStart ? Prefs.START_MIN : Prefs.END_MIN, hour * 60 + minute)
@@ -96,6 +132,51 @@ public class MainActivity extends Activity {
             }
             refresh();
         }, current / 60, current % 60, DateFormat.is24HourFormat(this)).show();
+    }
+
+    private void refresh() {
+        refreshing = true;
+
+        // Status card
+        boolean on = isBlockerOn();
+        statusCard.setBackgroundResource(on ? R.drawable.status_on : R.drawable.status_off);
+        statusDot.setBackgroundResource(on ? R.drawable.dot_light : R.drawable.dot_grey);
+        statusState.setText(on ? R.string.state_active : R.string.state_off);
+        statusState.setTextColor(getColor(on ? R.color.grey_light : R.color.grey));
+        statusTitle.setText(on ? R.string.status_on : R.string.status_off);
+        statusTitle.setTextColor(getColor(on ? R.color.paper : R.color.ink));
+        statusHint.setText(on ? R.string.status_on_hint : R.string.status_off_hint);
+        statusHint.setTextColor(getColor(on ? R.color.grey_light : R.color.grey));
+        statusAction.setVisibility(on ? View.GONE : View.VISIBLE);
+
+        // Switches
+        switchReels.setChecked(Prefs.blockReels(this));
+        switchShorts.setChecked(Prefs.blockShorts(this));
+        switchHide.setChecked(Prefs.hideButtons(this));
+        switchSchedule.setChecked(Prefs.scheduleOn(this));
+        boolean debug = Prefs.debugMode(this);
+        switchDebug.setChecked(debug);
+        dividerShowScan.setVisibility(debug ? View.VISIBLE : View.GONE);
+        rowShowScan.setVisibility(debug ? View.VISIBLE : View.GONE);
+
+        // Lock hours
+        String until = Prefs.format(this, Prefs.endMin(this));
+        timeStart.setText(Prefs.format(this, Prefs.startMin(this)));
+        timeEnd.setText(until);
+        boolean scheduleOn = Prefs.scheduleOn(this);
+        boolean locked = Prefs.isInstagramLockedNow(this);
+        timeRow.setAlpha(scheduleOn ? 1f : 0.4f);
+        switchSchedule.setEnabled(!locked);
+        tileStart.setEnabled(!locked);
+        tileEnd.setEnabled(!locked);
+        if (locked) {
+            lockedNote.setText(getString(R.string.locked_note, until));
+            lockedNote.setVisibility(View.VISIBLE);
+        } else {
+            lockedNote.setVisibility(View.GONE);
+        }
+
+        refreshing = false;
     }
 
     private void showRecording() {
@@ -109,7 +190,7 @@ public class MainActivity extends Activity {
         text.setText(recording);
         text.setTextIsSelectable(true);
         text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        text.setTypeface(android.graphics.Typeface.MONOSPACE);
+        text.setTypeface(Typeface.MONOSPACE);
         text.setPadding(pad, pad, pad, pad);
         ScrollView scroll = new ScrollView(this);
         scroll.addView(text);
@@ -126,41 +207,6 @@ public class MainActivity extends Activity {
                 })
                 .setNegativeButton(R.string.btn_close, null)
                 .show();
-    }
-
-    private void refresh() {
-        refreshing = true;
-
-        boolean on = isBlockerOn();
-        statusText.setText(on ? R.string.status_on : R.string.status_off);
-        statusText.setTextColor(getColor(on ? R.color.ok : R.color.warn));
-        enableHelp.setVisibility(on ? View.GONE : View.VISIBLE);
-        btnEnable.setText(on ? R.string.btn_enable_again : R.string.btn_enable);
-
-        switchReels.setChecked(Prefs.blockReels(this));
-        switchShorts.setChecked(Prefs.blockShorts(this));
-        switchHide.setChecked(Prefs.hideButtons(this));
-        switchSchedule.setChecked(Prefs.scheduleOn(this));
-        switchDebug.setChecked(Prefs.debugMode(this));
-
-        String from = Prefs.format(this, Prefs.startMin(this));
-        String until = Prefs.format(this, Prefs.endMin(this));
-        btnStart.setText(getString(R.string.btn_from, from));
-        btnEnd.setText(getString(R.string.btn_until, until));
-
-        // While Instagram is locked, the lock hours can't be switched off or changed.
-        boolean locked = Prefs.isInstagramLockedNow(this);
-        switchSchedule.setEnabled(!locked);
-        btnStart.setEnabled(!locked);
-        btnEnd.setEnabled(!locked);
-        if (locked) {
-            lockedNote.setText(getString(R.string.locked_note, until));
-            lockedNote.setVisibility(View.VISIBLE);
-        } else {
-            lockedNote.setVisibility(View.GONE);
-        }
-
-        refreshing = false;
     }
 
     /** Checks Android's list of switched-on accessibility services for ours. */

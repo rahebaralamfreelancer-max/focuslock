@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FocusLock logo: a padlock with a pause sign -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#0A0A0A" android:pathData="M26,0 H82 A26,26 0 0,1 108,26 V82 A26,26 0 0,1 82,108 H26 A26,26 0 0,1 0,82 V26 A26,26 0 0,1 26,0 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="6" android:strokeLineCap="round" android:pathData="M40,50 V40 A14,14 0 0,1 68,40 V50" />
+    <path android:fillColor="#FFFFFF" android:pathData="M39,48 H69 A8,8 0 0,1 77,56 V76 A8,8 0 0,1 69,84 H39 A8,8 0 0,1 31,76 V56 A8,8 0 0,1 39,48 Z" />
+    <path android:fillColor="#0A0A0A" android:pathData="M48,57 H49 A2,2 0 0,1 51,59 V73 A2,2 0 0,1 49,75 H48 A2,2 0 0,1 46,73 V59 A2,2 0 0,1 48,57 Z M59,57 H60 A2,2 0 0,1 62,59 V73 A2,2 0 0,1 60,75 H59 A2,2 0 0,1 57,73 V59 A2,2 0 0,1 59,57 Z" />
+</vector>
