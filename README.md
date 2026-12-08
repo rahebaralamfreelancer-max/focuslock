@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="logo.png" alt="FocusLock logo" width="120">
+    <img src="focuslock%20logo.png" alt="FocusLock logo" width="120">
 </p>
 
 <h1 align="center">FocusLock</h1>
