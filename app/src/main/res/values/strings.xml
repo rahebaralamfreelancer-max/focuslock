@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FocusLock</string>
+    <string name="service_label">FocusLock blocker</string>
+    <string name="service_description">FocusLock reads the screen of Instagram and YouTube only. It presses Back when the Reels viewer or the Shorts player opens, covers the Reels and Shorts buttons with a plain box, and closes Instagram during the hours you set. It checks one pixel of the screen to match the box colour. It has no internet access, so nothing can leave your phone.</string>
+
+    <string name="tagline">Fewer Reels. Fewer Shorts. Your hours back.</string>
+
+    <string name="status_on">Blocker is ON</string>
+    <string name="status_off">Blocker is OFF. Turn it on so FocusLock can work.</string>
+    <string name="btn_enable">Turn on blocker</string>
+    <string name="btn_enable_again">Open accessibility settings</string>
+    <string name="enable_help">Tap the button, find FocusLock (sometimes under \"Downloaded apps\" or \"Installed apps\"), and switch it on. If the switch is greyed out, see the README on GitHub (\"Allow restricted settings\").</string>
+
+    <string name="section_inside">Block inside apps</string>
+    <string name="switch_reels">Block Instagram Reels</string>
+    <string name="switch_shorts">Block YouTube Shorts</string>
+    <string name="switch_hide">Hide the Reels and Shorts buttons</string>
+    <string name="inside_help">The buttons are covered with a plain box. If a Reel or Short opens some other way (from your feed, Explore, or search), you\'re sent straight back. Your feed, DMs, stories and normal YouTube videos keep working.</string>
+
+    <string name="section_schedule">Instagram lock hours</string>
+    <string name="switch_schedule">Lock Instagram during these hours</string>
+    <string name="btn_from">From: %1$s</string>
+    <string name="btn_until">Until: %1$s</string>
+    <string name="locked_note">Instagram is locked right now, so these hours can\'t be changed until %1$s.</string>
+
+    <string name="section_running">Keep it running</string>
+    <string name="running_help">Some phones (Xiaomi, Redmi, POCO, Realme, Oppo, Vivo, Samsung) stop background apps to save battery. In App settings, set Battery to \"No restrictions\" or \"Unrestricted\" and turn on Autostart if you see it.</string>
+    <string name="btn_app_settings">Open FocusLock app settings</string>
+
+    <string name="section_debug">Fixing problems</string>
+    <string name="switch_debug">Debug mode: record what\'s on screen</string>
+    <string name="debug_help">If an Instagram or YouTube update breaks blocking: turn this on, open the screen that isn\'t blocked, come back here and tap the button below. Copy the recording and paste it to your AI helper. It lists element names and labels only, never anything you type. Turn it off afterwards.</string>
+    <string name="btn_show_scan">Show last recording</string>
+    <string name="scan_empty">Nothing recorded yet. Turn on debug mode, open Instagram or YouTube, then come back.</string>
+    <string name="btn_copy">Copy</string>
+    <string name="copied">Copied</string>
+
+    <string name="toast_reels">Reels blocked</string>
+    <string name="toast_shorts">Shorts blocked</string>
+
+    <string name="blocked_title">Instagram is locked</string>
+    <string name="blocked_until">It opens again at %1$s.</string>
+    <string name="blocked_nudge">Do something your future self will thank you for.</string>
+    <string name="btn_close">Close</string>
+</resources>
