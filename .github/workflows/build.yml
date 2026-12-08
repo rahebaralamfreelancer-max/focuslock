@@ -1,0 +1,33 @@
+# Builds the FocusLock app every time you change the code on GitHub.
+# Find the result in the Actions tab -> click the latest run -> Artifacts -> FocusLock-app.
+name: Build FocusLock
+
+on:
+  push:
+  workflow_dispatch: # Adds a "Run workflow" button in the Actions tab.
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Make the build script runnable
+        run: chmod +x gradlew
+
+      - name: Build the app
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Save the app file
+        uses: actions/upload-artifact@v4
+        with:
+          name: FocusLock-app
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 30
